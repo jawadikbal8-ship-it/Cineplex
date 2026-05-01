@@ -1,0 +1,1472 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>CinePlex — Pakistan's Premier Cinema</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@300;400;500;600;700&family=Playfair+Display:wght@700&display=swap" rel="stylesheet"/>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --gold:#C9A84C;--gold2:#E8C96A;--gold3:#8B6914;
+  --dark:#09090F;--dark2:#111118;--dark3:#18181F;
+  --card:#1C1C26;--card2:#22222E;
+  --border:#2C2C3E;--border2:#3A3A50;
+  --text:#F2F2F8;--muted:#8080A8;--muted2:#B0B0CC;
+  --red:#E05555;--green:#4CAF79;--amber:#E8A020;
+  --blue:#4A90D9;
+  --font-title:'Bebas Neue',sans-serif;
+  --font-body:'Inter',sans-serif;
+}
+html{scroll-behavior:smooth}
+body{font-family:var(--font-body);background:var(--dark);color:var(--text);overflow-x:hidden;min-height:100vh}
+::-webkit-scrollbar{width:5px}
+::-webkit-scrollbar-track{background:var(--dark2)}
+::-webkit-scrollbar-thumb{background:var(--gold3);border-radius:3px}
+a{text-decoration:none;color:inherit}
+button{font-family:var(--font-body);cursor:pointer}
+input,select,textarea{font-family:var(--font-body)}
+
+/* ============ ANIMATED BG ============ */
+.site-bg{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+.site-bg::before{content:'';position:absolute;inset:0;
+  background:radial-gradient(ellipse 70% 50% at 15% 0%,rgba(201,168,76,0.07) 0%,transparent 60%),
+  radial-gradient(ellipse 50% 40% at 85% 100%,rgba(74,80,160,0.06) 0%,transparent 60%),
+  var(--dark)}
+.grain{position:absolute;inset:-50%;width:200%;height:200%;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");
+  opacity:0.4;animation:grainAnim 8s steps(10) infinite}
+@keyframes grainAnim{0%,100%{transform:translate(0,0)}10%{transform:translate(-2%,-3%)}20%{transform:translate(3%,1%)}30%{transform:translate(-1%,4%)}40%{transform:translate(2%,-2%)}50%{transform:translate(-3%,3%)}60%{transform:translate(1%,-1%)}70%{transform:translate(-2%,2%)}80%{transform:translate(3%,-3%)}90%{transform:translate(-1%,1%)}}
+
+/* ============ LAYOUT ============ */
+#app{position:relative;z-index:1;min-height:100vh;display:flex;flex-direction:column}
+
+/* ============ NAVBAR ============ */
+.navbar{
+  position:fixed;top:0;left:0;right:0;z-index:500;
+  height:68px;padding:0 48px;
+  display:flex;align-items:center;justify-content:space-between;
+  background:rgba(9,9,15,0.92);backdrop-filter:blur(20px) saturate(1.8);
+  border-bottom:1px solid rgba(201,168,76,0.12);
+  transition:all .3s;
+}
+.navbar.scrolled{background:rgba(9,9,15,0.98);border-bottom-color:rgba(201,168,76,0.2)}
+.nav-logo{display:flex;align-items:center;gap:12px;font-family:var(--font-title);font-size:24px;letter-spacing:3px}
+.nav-logo-mark{
+  width:38px;height:38px;border-radius:10px;
+  background:linear-gradient(135deg,var(--gold),var(--gold3));
+  display:flex;align-items:center;justify-content:center;
+  box-shadow:0 0 18px rgba(201,168,76,0.35);
+}
+.nav-logo span{background:linear-gradient(135deg,var(--gold2),var(--gold));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.nav-links{display:flex;align-items:center;gap:4px}
+.nav-link{padding:8px 16px;border-radius:8px;font-size:14px;font-weight:500;color:var(--muted2);transition:all .2s;background:none;border:none}
+.nav-link:hover{color:var(--text);background:rgba(255,255,255,0.06)}
+.nav-link.active{color:var(--gold2)}
+.nav-actions{display:flex;align-items:center;gap:10px}
+.btn-nav-admin{
+  padding:8px 18px;border-radius:9px;border:1px solid var(--border2);
+  background:transparent;color:var(--muted2);font-size:13px;font-weight:600;
+  transition:all .22s;display:flex;align-items:center;gap:7px;
+}
+.btn-nav-admin:hover{border-color:var(--gold);color:var(--gold);background:rgba(201,168,76,0.07)}
+.btn-nav-admin.admin-on{background:linear-gradient(135deg,var(--gold),var(--gold3));color:#09090F;border-color:transparent}
+
+/* ============ HERO ============ */
+.hero{
+  margin-top:68px;position:relative;overflow:hidden;
+  min-height:88vh;display:flex;align-items:center;
+}
+.hero-slides{position:absolute;inset:0}
+.hero-slide{
+  position:absolute;inset:0;opacity:0;transition:opacity 1.2s ease;
+  background-size:cover;background-position:center;
+}
+.hero-slide.active{opacity:1}
+.hero-slide::after{content:'';position:absolute;inset:0;
+  background:linear-gradient(110deg,rgba(9,9,15,0.92) 0%,rgba(9,9,15,0.55) 50%,rgba(9,9,15,0.75) 100%)}
+.hero-content{position:relative;z-index:2;padding:0 48px;max-width:780px}
+.hero-tag{
+  display:inline-flex;align-items:center;gap:8px;
+  background:rgba(201,168,76,0.1);border:1px solid rgba(201,168,76,0.25);
+  padding:6px 16px;border-radius:30px;font-size:11px;font-weight:600;
+  color:var(--gold2);letter-spacing:2px;text-transform:uppercase;margin-bottom:24px;
+  animation:fadeUp .7s ease both;
+}
+.hero-title{
+  font-family:var(--font-title);font-size:clamp(56px,8vw,100px);
+  letter-spacing:2px;line-height:0.92;margin-bottom:20px;
+  animation:fadeUp .7s .1s ease both;
+}
+.hero-title em{font-style:normal;background:linear-gradient(135deg,var(--gold2),var(--gold),#ff9900);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.hero-desc{font-size:16px;color:var(--muted2);line-height:1.7;max-width:480px;margin-bottom:36px;animation:fadeUp .7s .2s ease both}
+.hero-ctas{display:flex;gap:14px;flex-wrap:wrap;animation:fadeUp .7s .3s ease both}
+.hero-dots{
+  position:absolute;bottom:40px;left:48px;display:flex;gap:8px;z-index:2;
+}
+.dot{width:28px;height:3px;border-radius:2px;background:rgba(255,255,255,0.2);transition:all .4s;cursor:pointer}
+.dot.active{background:var(--gold);width:48px}
+@keyframes fadeUp{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:translateY(0)}}
+
+/* ============ BUTTONS ============ */
+.btn{display:inline-flex;align-items:center;gap:8px;padding:12px 26px;border-radius:10px;border:none;font-size:14px;font-weight:600;transition:all .22s;cursor:pointer;letter-spacing:0.2px}
+.btn-gold{background:linear-gradient(135deg,var(--gold),var(--gold3));color:#09090F;box-shadow:0 4px 20px rgba(201,168,76,0.3)}
+.btn-gold:hover{background:linear-gradient(135deg,var(--gold2),var(--gold));box-shadow:0 6px 28px rgba(201,168,76,0.45);transform:translateY(-1px)}
+.btn-outline{background:transparent;border:1px solid rgba(255,255,255,0.18);color:var(--text)}
+.btn-outline:hover{border-color:var(--gold);color:var(--gold);background:rgba(201,168,76,0.06)}
+.btn-ghost{background:rgba(255,255,255,0.06);border:1px solid var(--border);color:var(--muted2)}
+.btn-ghost:hover{background:rgba(255,255,255,0.1);color:var(--text);border-color:var(--border2)}
+.btn-danger{background:rgba(224,85,85,0.12);border:1px solid rgba(224,85,85,0.3);color:#FF8080}
+.btn-danger:hover{background:rgba(224,85,85,0.22)}
+.btn-sm{padding:7px 16px;font-size:13px;border-radius:8px;gap:6px}
+.btn-xs{padding:5px 12px;font-size:12px;border-radius:7px;gap:4px}
+.btn:active{transform:scale(0.97)!important}
+
+/* ============ SECTIONS ============ */
+.section{padding:80px 48px;max-width:1300px;margin:0 auto;width:100%}
+.section-header{margin-bottom:44px}
+.section-eyebrow{font-size:11px;font-weight:700;color:var(--gold);letter-spacing:3px;text-transform:uppercase;margin-bottom:10px}
+.section-title{font-family:var(--font-title);font-size:44px;letter-spacing:2px;line-height:1}
+.section-sub{font-size:15px;color:var(--muted2);margin-top:10px;line-height:1.6}
+
+/* ============ MOVIE CARDS ============ */
+.movies-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:24px}
+.movie-card{
+  background:var(--card);border:1px solid var(--border);border-radius:16px;
+  overflow:hidden;cursor:pointer;
+  transition:transform .3s cubic-bezier(.4,0,.2,1),box-shadow .3s,border-color .3s;
+  animation:cardIn .5s ease both;
+}
+.movie-card:hover{transform:translateY(-6px);box-shadow:0 20px 50px rgba(0,0,0,0.5),0 0 25px rgba(201,168,76,0.1);border-color:rgba(201,168,76,0.35)}
+@keyframes cardIn{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+.poster-wrap{position:relative;aspect-ratio:2/3;overflow:hidden;background:var(--dark3)}
+.poster-wrap img{width:100%;height:100%;object-fit:cover;transition:transform .6s cubic-bezier(.4,0,.2,1),filter .4s;filter:brightness(0.9)}
+.movie-card:hover .poster-wrap img{transform:scale(1.06);filter:brightness(1.05)}
+.poster-grad{position:absolute;inset:0;background:linear-gradient(180deg,transparent 50%,rgba(28,28,38,0.98) 100%)}
+.poster-top{position:absolute;top:10px;left:10px;right:10px;display:flex;justify-content:space-between;align-items:start}
+.poster-bottom{position:absolute;bottom:0;left:0;right:0;padding:14px}
+.rating-badge{display:flex;align-items:center;gap:4px;background:rgba(0,0,0,0.7);backdrop-filter:blur(8px);padding:4px 10px;border-radius:20px;font-size:11px;font-weight:700;color:var(--gold2)}
+.cat-badge{padding:3px 10px;border-radius:20px;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.8px;backdrop-filter:blur(8px)}
+.b-action{background:rgba(200,60,60,0.25);border:1px solid rgba(200,60,60,0.4);color:#FF8080}
+.b-comedy{background:rgba(80,180,80,0.2);border:1px solid rgba(80,180,80,0.4);color:#80D080}
+.b-drama{background:rgba(80,120,220,0.2);border:1px solid rgba(80,120,220,0.4);color:#80A8F0}
+.b-thriller{background:rgba(160,60,200,0.2);border:1px solid rgba(160,60,200,0.4);color:#C080E8}
+.b-romance{background:rgba(220,80,100,0.2);border:1px solid rgba(220,80,100,0.4);color:#F08090}
+.b-animation{background:rgba(80,180,200,0.2);border:1px solid rgba(80,180,200,0.4);color:#80D0E8}
+.b-default{background:rgba(100,100,160,0.2);border:1px solid rgba(100,100,160,0.4);color:#A0A0C8}
+.card-title{font-family:var(--font-title);font-size:18px;letter-spacing:0.8px;margin-bottom:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card-meta{font-size:12px;color:var(--muted2)}
+.card-body{padding:14px}
+.card-price{font-size:15px;font-weight:700;color:var(--gold)}
+.card-price span{font-size:11px;color:var(--muted);font-weight:400}
+.seat-bar-wrap{margin:10px 0 12px}
+.seat-bar-row{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin-bottom:5px}
+.seat-track{height:4px;background:rgba(255,255,255,0.06);border-radius:2px;overflow:hidden}
+.seat-fill{height:100%;border-radius:2px;transition:width .7s cubic-bezier(.4,0,.2,1)}
+.book-btn{width:100%;padding:10px;border-radius:9px;border:none;font-weight:700;font-size:13px;cursor:pointer;transition:all .22s;
+  background:linear-gradient(135deg,var(--gold),var(--gold3));color:#09090F;
+  display:flex;align-items:center;justify-content:center;gap:6px}
+.book-btn:hover{background:linear-gradient(135deg,var(--gold2),var(--gold));box-shadow:0 4px 18px rgba(201,168,76,0.4);transform:scale(1.02)}
+.book-btn:disabled{opacity:0.4;cursor:not-allowed;transform:none;box-shadow:none}
+
+/* ============ SHOWTIMES BAR ============ */
+.showtimes-bar{
+  background:linear-gradient(135deg,rgba(201,168,76,0.06),rgba(201,168,76,0.02));
+  border:1px solid rgba(201,168,76,0.15);border-radius:18px;
+  padding:24px 28px;margin-bottom:44px;
+  display:flex;gap:16px;flex-wrap:wrap;align-items:center;
+}
+.st-filter{display:flex;flex-direction:column;gap:6px;min-width:150px}
+.st-filter label{font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:0.8px}
+.st-filter select,.st-filter input{
+  padding:9px 12px;background:rgba(0,0,0,0.3);border:1px solid var(--border2);border-radius:8px;
+  color:var(--text);font-size:13px;outline:none;transition:border .2s;
+}
+.st-filter select:focus,.st-filter input:focus{border-color:var(--gold)}
+.st-filter select option{background:#18181F}
+
+/* ============ FILTER PILLS ============ */
+.filter-row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:28px}
+.fpill{padding:7px 18px;border-radius:30px;border:1px solid var(--border);background:transparent;color:var(--muted2);font-size:13px;font-weight:500;cursor:pointer;transition:all .18s}
+.fpill:hover{border-color:var(--border2);color:var(--text)}
+.fpill.on{background:rgba(201,168,76,0.12);border-color:rgba(201,168,76,0.4);color:var(--gold2)}
+
+/* ============ SEARCH ============ */
+.search-wrap{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--border);border-radius:11px;padding:10px 16px;margin-bottom:28px;transition:border .2s}
+.search-wrap:focus-within{border-color:var(--gold)}
+.search-wrap input{flex:1;background:none;border:none;outline:none;color:var(--text);font-size:14px}
+.search-wrap input::placeholder{color:var(--muted)}
+
+/* ============ MODALS ============ */
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,0.88);z-index:1000;display:flex;align-items:center;justify-content:center;padding:20px;backdrop-filter:blur(10px);animation:ovIn .2s ease}
+@keyframes ovIn{from{opacity:0}to{opacity:1}}
+.modal{background:var(--dark3);border:1px solid var(--border2);border-radius:22px;width:520px;max-width:100%;max-height:92vh;overflow-y:auto;animation:modalIn .28s cubic-bezier(.4,0,.2,1)}
+@keyframes modalIn{from{opacity:0;transform:scale(0.92) translateY(18px)}to{opacity:1;transform:scale(1) translateY(0)}}
+.modal-head{padding:26px 28px 0;display:flex;justify-content:space-between;align-items:start}
+.modal-title{font-family:var(--font-title);font-size:24px;letter-spacing:1.5px;color:var(--gold2)}
+.modal-sub{font-size:13px;color:var(--muted);margin-top:3px}
+.modal-close{width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,0.06);border:1px solid var(--border);color:var(--muted);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:16px;transition:all .18s;flex-shrink:0}
+.modal-close:hover{background:rgba(224,85,85,0.15);border-color:rgba(224,85,85,0.4);color:#FF8080}
+.modal-body{padding:22px 28px 28px}
+
+/* ============ FORMS ============ */
+.form-grid{display:grid;gap:16px}
+.form-row2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.field{display:flex;flex-direction:column;gap:7px}
+.field label{font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:0.8px}
+.field input,.field select,.field textarea{padding:11px 14px;background:#0D0D16;border:1px solid var(--border);border-radius:10px;color:var(--text);font-size:14px;outline:none;transition:border .2s,box-shadow .2s;width:100%}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(201,168,76,0.1)}
+.field select option{background:#12121E}
+
+/* ============ BOOKING MODAL ============ */
+.movie-banner{display:flex;gap:16px;align-items:start;background:rgba(255,255,255,0.03);border:1px solid var(--border);border-radius:14px;padding:14px;margin-bottom:22px}
+.banner-poster{width:64px;height:90px;border-radius:9px;object-fit:cover;flex-shrink:0}
+.banner-info{flex:1}
+.banner-title{font-family:var(--font-title);font-size:20px;letter-spacing:1px;margin-bottom:6px}
+.banner-meta{font-size:12px;color:var(--muted2);line-height:1.8}
+.ticket-row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:16px 0}
+.qty-ctrl{display:flex;align-items:center;gap:0;border:1px solid var(--border2);border-radius:10px;overflow:hidden}
+.qty-btn{width:38px;height:38px;background:rgba(255,255,255,0.05);border:none;color:var(--text);font-size:18px;cursor:pointer;transition:background .18s;display:flex;align-items:center;justify-content:center}
+.qty-btn:hover{background:rgba(201,168,76,0.12);color:var(--gold)}
+.qty-num{min-width:48px;text-align:center;font-family:var(--font-title);font-size:24px;color:var(--gold2);letter-spacing:1px}
+.price-box{background:linear-gradient(135deg,rgba(201,168,76,0.07),rgba(201,168,76,0.02));border:1px solid rgba(201,168,76,0.18);border-radius:13px;padding:14px 18px;display:flex;justify-content:space-between;align-items:center;margin:16px 0}
+.price-label{font-size:13px;color:var(--muted);margin-bottom:2px}
+.price-amount{font-family:var(--font-title);font-size:32px;color:var(--gold2);letter-spacing:1px}
+.seat-select-wrap{margin-bottom:20px}
+.seats-grid{display:grid;grid-template-columns:repeat(10,1fr);gap:6px;margin-top:12px}
+.seat-btn{aspect-ratio:1;border-radius:5px;border:1px solid var(--border2);background:rgba(255,255,255,0.05);cursor:pointer;transition:all .15s;font-size:9px;color:var(--muted)}
+.seat-btn:hover:not(.booked){background:rgba(201,168,76,0.15);border-color:var(--gold);color:var(--gold)}
+.seat-btn.selected{background:var(--gold);border-color:var(--gold);color:#09090F;font-weight:700}
+.seat-btn.booked{background:rgba(100,100,120,0.15);border-color:rgba(100,100,120,0.2);cursor:not-allowed;color:rgba(100,100,120,0.4)}
+.seat-legend{display:flex;gap:16px;margin-top:10px;font-size:12px;color:var(--muted)}
+.sl-item{display:flex;align-items:center;gap:6px}
+.sl-box{width:14px;height:14px;border-radius:3px}
+
+/* ============ ADMIN ============ */
+.admin-layout{display:grid;grid-template-columns:240px 1fr;min-height:calc(100vh - 68px);margin-top:68px}
+.admin-sidebar{background:var(--dark2);border-right:1px solid var(--border);padding:28px 16px;position:sticky;top:68px;height:calc(100vh - 68px);overflow-y:auto}
+.sidebar-logo{font-family:var(--font-title);font-size:18px;letter-spacing:2px;color:var(--gold);padding:0 12px;margin-bottom:28px;display:flex;align-items:center;gap:8px}
+.sidebar-section{font-size:10px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:1.5px;padding:0 12px;margin-bottom:8px;margin-top:20px}
+.sidebar-link{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:9px;font-size:14px;font-weight:500;color:var(--muted2);cursor:pointer;transition:all .18s;border:none;background:none;width:100%;text-align:left}
+.sidebar-link:hover{color:var(--text);background:rgba(255,255,255,0.05)}
+.sidebar-link.active{background:rgba(201,168,76,0.1);color:var(--gold2);border:1px solid rgba(201,168,76,0.2)}
+.admin-main{padding:36px 40px;overflow-y:auto}
+.admin-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:32px;flex-wrap:wrap;gap:16px}
+.admin-title{font-family:var(--font-title);font-size:36px;letter-spacing:2px;color:var(--gold2)}
+.admin-sub{font-size:14px;color:var(--muted);margin-top:4px}
+
+/* ============ STATS ============ */
+.stats-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:16px;margin-bottom:32px}
+.stat-card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:20px 22px;position:relative;overflow:hidden;transition:transform .22s,border-color .22s}
+.stat-card:hover{transform:translateY(-2px);border-color:var(--border2)}
+.stat-card::after{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--gold),transparent)}
+.stat-icon{font-size:22px;margin-bottom:12px}
+.stat-num{font-family:var(--font-title);font-size:34px;color:var(--gold2);letter-spacing:1px;line-height:1}
+.stat-lbl{font-size:12px;color:var(--muted);margin-top:5px;text-transform:uppercase;letter-spacing:0.8px}
+
+/* ============ TABLE ============ */
+.data-table{background:var(--card);border:1px solid var(--border);border-radius:16px;overflow:hidden}
+.tbl-head{padding:13px 18px;background:rgba(255,255,255,0.025);border-bottom:1px solid var(--border);display:grid;font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:0.8px;gap:12px}
+.tbl-row{padding:13px 18px;border-bottom:1px solid rgba(44,44,62,0.5);display:grid;align-items:center;font-size:14px;gap:12px;transition:background .15s}
+.tbl-row:last-child{border-bottom:none}
+.tbl-row:hover{background:rgba(255,255,255,0.02)}
+.tbl-foot{padding:14px 18px;background:rgba(201,168,76,0.04);border-top:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;font-size:14px}
+.t-movies{grid-template-columns:2fr 1fr 1fr 1fr 1.5fr 110px}
+.t-bookings{grid-template-columns:1.5fr 1.5fr 1fr 1fr 1fr 90px}
+
+/* ============ TOAST ============ */
+.toast-container{position:fixed;top:88px;right:24px;z-index:2000;display:flex;flex-direction:column;gap:10px}
+.toast{display:flex;align-items:center;gap:10px;padding:13px 18px;border-radius:12px;font-size:14px;font-weight:500;min-width:260px;max-width:380px;box-shadow:0 8px 32px rgba(0,0,0,0.4);animation:toastIn .3s cubic-bezier(.4,0,.2,1)}
+.toast.leaving{animation:toastOut .3s ease forwards}
+@keyframes toastIn{from{opacity:0;transform:translateX(60px)}to{opacity:1;transform:translateX(0)}}
+@keyframes toastOut{to{opacity:0;transform:translateX(60px)}}
+.toast-success{background:#0D1F10;border:1px solid #4CAF79;color:#7ADBA0}
+.toast-error{background:#1F0D0D;border:1px solid var(--red);color:#FF8888}
+.toast-info{background:#0D0D20;border:1px solid var(--gold3);color:var(--gold2)}
+
+/* ============ LOGIN PAGE ============ */
+.login-page{min-height:calc(100vh - 68px);margin-top:68px;display:flex;align-items:center;justify-content:center;padding:40px 20px}
+.login-card{background:var(--card);border:1px solid var(--border2);border-radius:24px;padding:44px;width:420px;max-width:100%}
+.login-icon{width:68px;height:68px;border-radius:50%;margin:0 auto 24px;background:linear-gradient(135deg,rgba(201,168,76,0.15),rgba(201,168,76,0.04));border:1px solid rgba(201,168,76,0.25);display:flex;align-items:center;justify-content:center;font-size:28px}
+.login-title{font-family:var(--font-title);font-size:28px;letter-spacing:2px;color:var(--gold2);text-align:center;margin-bottom:6px}
+.login-sub{font-size:14px;color:var(--muted);text-align:center;margin-bottom:32px}
+.input-group{position:relative;margin-bottom:14px}
+.input-group input{width:100%;padding:13px 44px 13px 16px;background:#0D0D16;border:1px solid var(--border);border-radius:11px;color:var(--text);font-size:14px;outline:none;transition:border .2s,box-shadow .2s}
+.input-group input:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(201,168,76,0.1)}
+.input-icon{position:absolute;right:14px;top:50%;transform:translateY(-50%);color:var(--muted);pointer-events:none}
+.hint-box{margin-top:20px;padding:12px 14px;background:rgba(201,168,76,0.05);border:1px solid rgba(201,168,76,0.15);border-radius:10px;text-align:center;font-size:12px;color:var(--muted)}
+.hint-box strong{color:var(--gold2)}
+
+/* ============ FOOTER ============ */
+footer{background:var(--dark2);border-top:1px solid var(--border);padding:48px;margin-top:auto}
+.footer-inner{max-width:1300px;margin:0 auto;display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:40px}
+.footer-brand{font-family:var(--font-title);font-size:22px;letter-spacing:3px;background:linear-gradient(135deg,var(--gold2),var(--gold));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;margin-bottom:12px}
+.footer-desc{font-size:13px;color:var(--muted);line-height:1.7;max-width:240px}
+.footer-heading{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:1.5px;color:var(--muted);margin-bottom:16px}
+.footer-link{display:block;font-size:13px;color:var(--muted2);margin-bottom:10px;transition:color .18s;cursor:pointer}
+.footer-link:hover{color:var(--gold2)}
+.footer-bottom{max-width:1300px;margin:28px auto 0;padding-top:24px;border-top:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--muted);flex-wrap:wrap;gap:10px}
+
+/* ============ EMPTY STATE ============ */
+.empty-state{text-align:center;padding:60px 20px}
+.empty-emoji{font-size:52px;margin-bottom:16px;opacity:0.5}
+.empty-title{font-family:var(--font-title);font-size:24px;color:var(--muted2);letter-spacing:1px;margin-bottom:8px}
+.empty-sub{font-size:14px;color:var(--muted);line-height:1.7}
+
+/* ============ COMING SOON ROW ============ */
+.coming-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:20px}
+.coming-card{background:var(--card);border:1px solid var(--border);border-radius:14px;overflow:hidden;display:flex;gap:0;transition:border-color .25s}
+.coming-card:hover{border-color:var(--border2)}
+.coming-poster{width:90px;flex-shrink:0;object-fit:cover}
+.coming-info{padding:16px;flex:1}
+.coming-title{font-family:var(--font-title);font-size:17px;letter-spacing:0.8px;margin-bottom:6px}
+.coming-date{font-size:12px;color:var(--gold2);font-weight:600;margin-bottom:6px}
+.coming-desc{font-size:12px;color:var(--muted);line-height:1.6}
+
+/* ============ RESPONSIVE ============ */
+@media(max-width:900px){
+  .navbar{padding:0 20px}
+  .nav-links{display:none}
+  .hero-content{padding:0 20px}
+  .section{padding:60px 20px}
+  .admin-layout{grid-template-columns:1fr}
+  .admin-sidebar{display:none}
+  .footer-inner{grid-template-columns:1fr 1fr}
+  .t-movies,.t-bookings{grid-template-columns:1fr 1fr;font-size:13px}
+  .form-row2{grid-template-columns:1fr}
+}
+@media(max-width:600px){
+  .movies-grid{grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:14px}
+  .hero-title{font-size:52px}
+  .footer-inner{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<!-- Background -->
+<div class="site-bg"><div class="grain"></div></div>
+
+<!-- Toast Container -->
+<div class="toast-container" id="toastContainer"></div>
+
+<!-- APP ROOT -->
+<div id="app"></div>
+
+<script>
+// ============================================================
+//  DATA LAYER — localStorage persistence
+// ============================================================
+const DB_KEY = 'cineplex_data';
+
+function loadDB() {
+  const def = {
+    movies: [
+      {id:1,name:'Sultan',category:'Action',time:'6:00 PM',price:450,seats:38,totalSeats:45,rating:'PG-13',duration:'165 min',lang:'Urdu',status:'now',
+        img:'https://images.unsplash.com/photo-1536440136628-849c177e76a1?w=500&q=80&auto=format',
+        desc:'A retired wrestling champion fights his way back to glory in this epic sports drama.'},
+      {id:2,name:'PK',category:'Comedy',time:'7:00 PM',price:250,seats:12,totalSeats:45,rating:'PG',duration:'153 min',lang:'Hindi',status:'now',
+        img:'https://images.unsplash.com/photo-1485846234645-a62644f84728?w=500&q=80&auto=format',
+        desc:'An alien stranded on Earth questions human customs and religious beliefs in this witty comedy.'},
+      {id:3,name:'Bahubali',category:'Drama',time:'9:00 PM',price:350,seats:52,totalSeats:60,rating:'PG-13',duration:'182 min',lang:'Hindi',status:'now',
+        img:'https://images.unsplash.com/photo-1518676590629-3dcbd9c5a5c9?w=500&q=80&auto=format',
+        desc:'An epic saga of a legendary warrior king and his battle for a great kingdom.'},
+      {id:4,name:'Venom',category:'Action',time:'4:00 PM',price:500,seats:65,totalSeats:80,rating:'PG-13',duration:'112 min',lang:'English',status:'now',
+        img:'https://images.unsplash.com/photo-1626814026160-2237a95fc5a0?w=500&q=80&auto=format',
+        desc:'A journalist bonds with an alien symbiote giving him extraordinary powers.'},
+      {id:5,name:'Khoobsurat',category:'Romance',time:'5:30 PM',price:300,seats:18,totalSeats:45,rating:'PG',duration:'129 min',lang:'Hindi',status:'now',
+        img:'https://images.unsplash.com/photo-1519882189396-71f6b00e5b10?w=500&q=80&auto=format',
+        desc:'A free-spirited physiotherapist enters a royal household and turns everything upside down.'},
+      {id:6,name:'Tumbbad',category:'Thriller',time:'10:00 PM',price:400,seats:30,totalSeats:50,rating:'R',duration:'104 min',lang:'Hindi',status:'now',
+        img:'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=500&q=80&auto=format',
+        desc:'A man hunts across generations for a cursed treasure in this dark mythological thriller.'},
+      {id:7,name:'Dune Part 3',category:'Action',time:'8:00 PM',price:600,seats:0,totalSeats:80,rating:'PG-13',duration:'155 min',lang:'English',status:'coming',
+        img:'https://images.unsplash.com/photo-1446776811953-b23d57bd21aa?w=500&q=80&auto=format',
+        desc:'The epic conclusion to the Dune saga — Paul faces his ultimate destiny.'},
+      {id:8,name:'Leo',category:'Drama',time:'6:30 PM',price:350,seats:0,totalSeats:60,rating:'PG-13',duration:'164 min',lang:'Tamil',status:'coming',
+        img:'https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?w=500&q=80&auto=format',
+        desc:'A quiet family man is forced to confront his dangerous past.'},
+    ],
+    bookings: [
+      {id:1,customer:'Fahad Ahmed',phone:'0300-1234567',movie:'PK',movieId:2,tickets:3,seats:['A1','A2','A3'],total:750,date:'2025-04-28',time:'7:00 PM'},
+      {id:2,customer:'Aisha Malik',phone:'0321-9876543',movie:'Sultan',movieId:1,tickets:2,seats:['B4','B5'],total:900,date:'2025-04-29',time:'6:00 PM'},
+      {id:3,customer:'Usman Khan',phone:'0333-5556677',movie:'Venom',movieId:4,tickets:4,seats:['C1','C2','C3','C4'],total:2000,date:'2025-04-30',time:'4:00 PM'},
+    ],
+    nextMovieId: 9,
+    nextBookingId: 4,
+    adminUser: {username:'Admin', password:'admin123'},
+  };
+  try {
+    const saved = localStorage.getItem(DB_KEY);
+    if (saved) return JSON.parse(saved);
+  } catch(e){}
+  saveDB(def);
+  return def;
+}
+
+function saveDB(data) {
+  try { localStorage.setItem(DB_KEY, JSON.stringify(data)); } catch(e){}
+}
+
+let db = loadDB();
+
+// ============================================================
+//  APP STATE
+// ============================================================
+const state = {
+  page: 'home',          // home | movies | admin | adminLogin
+  filter: 'All',
+  searchQ: '',
+  adminTab: 'dashboard',
+  adminLoggedIn: false,
+  heroSlide: 0,
+  bookQty: 1,
+  selectedSeats: [],
+  currentMovieId: null,
+};
+
+// ============================================================
+//  NAVBAR SCROLL
+// ============================================================
+window.addEventListener('scroll', () => {
+  const nav = document.querySelector('.navbar');
+  if (nav) nav.classList.toggle('scrolled', window.scrollY > 30);
+});
+
+// ============================================================
+//  HERO SLIDESHOW
+// ============================================================
+let heroTimer;
+function startHero() {
+  clearInterval(heroTimer);
+  heroTimer = setInterval(() => {
+    const nowShowing = db.movies.filter(m => m.status === 'now');
+    if (!nowShowing.length) return;
+    state.heroSlide = (state.heroSlide + 1) % Math.min(nowShowing.length, 4);
+    updateHeroSlide();
+  }, 5000);
+}
+function updateHeroSlide() {
+  document.querySelectorAll('.hero-slide').forEach((s, i) => s.classList.toggle('active', i === state.heroSlide));
+  document.querySelectorAll('.dot').forEach((d, i) => d.classList.toggle('active', i === state.heroSlide));
+}
+
+// ============================================================
+//  TOAST
+// ============================================================
+function toast(msg, type = 'success') {
+  const c = document.getElementById('toastContainer');
+  const icons = {success:'✓', error:'✕', info:'ℹ'};
+  const t = document.createElement('div');
+  t.className = `toast toast-${type}`;
+  t.innerHTML = `<span style="font-size:16px;flex-shrink:0">${icons[type]||'•'}</span>${msg}`;
+  c.appendChild(t);
+  setTimeout(() => { t.classList.add('leaving'); setTimeout(() => t.remove(), 300); }, 3500);
+}
+
+// ============================================================
+//  HELPERS
+// ============================================================
+function badgeClass(cat) {
+  const m = {action:'b-action',comedy:'b-comedy',drama:'b-drama',thriller:'b-thriller',romance:'b-romance',animation:'b-animation'};
+  return m[cat.toLowerCase()] || 'b-default';
+}
+function seatColor(seats, total) {
+  const p = seats / total;
+  if (p > 0.5) return '#4CAF79';
+  if (p > 0.2) return '#E8A020';
+  return '#E05555';
+}
+function Rs(n) { return 'Rs ' + Number(n).toLocaleString(); }
+function today() { return new Date().toISOString().slice(0,10); }
+function gv(id) { const e = document.getElementById(id); return e ? e.value.trim() : ''; }
+
+// ============================================================
+//  RENDER ROUTER
+// ============================================================
+function render() {
+  document.getElementById('app').innerHTML = buildApp();
+  afterRender();
+}
+
+function buildApp() {
+  const isAdmin = state.page === 'admin' || state.page === 'adminLogin';
+  return `
+    ${buildNavbar()}
+    ${state.page === 'home' ? buildHome() : ''}
+    ${state.page === 'movies' ? buildMoviesPage() : ''}
+    ${state.page === 'adminLogin' ? buildAdminLogin() : ''}
+    ${state.page === 'admin' ? buildAdminPage() : ''}
+    ${!isAdmin ? buildFooter() : ''}
+  `;
+}
+
+// ============================================================
+//  NAVBAR
+// ============================================================
+function buildNavbar() {
+  return `
+  <nav class="navbar" id="navbar">
+    <div class="nav-logo">
+      <div class="nav-logo-mark">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="#09090F"><path d="M18 4l2 4h-3l-2-4h-2l2 4h-3l-2-4H8l2 4H7L5 4H4a2 2 0 00-2 2v12a2 2 0 002 2h16a2 2 0 002-2V4h-4z"/></svg>
+      </div>
+      <span>CINEPLEX</span>
+    </div>
+    <div class="nav-links">
+      <button class="nav-link ${state.page==='home'?'active':''}" onclick="navigate('home')">Home</button>
+      <button class="nav-link ${state.page==='movies'?'active':''}" onclick="navigate('movies')">Now Showing</button>
+      <button class="nav-link" onclick="navigate('movies');state.filter='coming';renderMoviesPage()">Coming Soon</button>
+    </div>
+    <div class="nav-actions">
+      ${state.adminLoggedIn
+        ? `<button class="btn-nav-admin admin-on" onclick="navigate('admin')">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M12 1l3 6 7 1-5 5 1 7-6-3-6 3 1-7L2 8l7-1z"/></svg>
+            Admin Panel
+           </button>
+           <button class="btn-nav-admin" onclick="adminLogout()" style="margin-left:4px">Logout</button>`
+        : `<button class="btn-nav-admin" onclick="navigate('adminLogin')">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg>
+            Admin Login
+           </button>`
+      }
+    </div>
+  </nav>`;
+}
+
+// ============================================================
+//  HOME PAGE
+// ============================================================
+function buildHome() {
+  const nowShowing = db.movies.filter(m => m.status === 'now').slice(0,4);
+  const comingSoon = db.movies.filter(m => m.status === 'coming');
+  const slides = nowShowing.slice(0,4);
+  return `
+  <!-- HERO -->
+  <div class="hero">
+    <div class="hero-slides">
+      ${slides.map((m,i) => `
+        <div class="hero-slide ${i===state.heroSlide?'active':''}" style="background-image:url('${m.img}')"></div>
+      `).join('')}
+    </div>
+    <div class="hero-content">
+      <div class="hero-tag">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+        Pakistan's Premier Cinema Experience
+      </div>
+      <h1 class="hero-title">WHERE<br>STORIES<br><em>COME ALIVE</em></h1>
+      <p class="hero-desc">Experience the magic of cinema with premium sound, luxury seating, and the biggest blockbusters — all in one place.</p>
+      <div class="hero-ctas">
+        <button class="btn btn-gold" onclick="navigate('movies')" style="font-size:15px;padding:14px 30px">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+          Book Tickets Now
+        </button>
+        <button class="btn btn-outline" onclick="navigate('movies')" style="font-size:15px;padding:14px 30px">
+          View All Movies
+        </button>
+      </div>
+    </div>
+    <div class="hero-dots">
+      ${slides.map((_,i) => `<div class="dot ${i===state.heroSlide?'active':''}" onclick="state.heroSlide=${i};updateHeroSlide()"></div>`).join('')}
+    </div>
+  </div>
+
+  <!-- QUICK BOOK BAR -->
+  <div style="background:linear-gradient(135deg,rgba(201,168,76,0.08),rgba(201,168,76,0.02));border-top:1px solid rgba(201,168,76,0.1);border-bottom:1px solid rgba(201,168,76,0.1);padding:28px 48px">
+    <div style="max-width:1300px;margin:0 auto">
+      <div style="font-family:var(--font-title);font-size:14px;letter-spacing:3px;color:var(--gold);margin-bottom:16px">QUICK BOOK</div>
+      <div class="showtimes-bar" style="margin-bottom:0;background:transparent;border:none;padding:0">
+        <div class="st-filter">
+          <label>Movie</label>
+          <select id="qb-movie">
+            <option value="">Pick a Movie</option>
+            ${db.movies.filter(m=>m.status==='now').map(m=>`<option value="${m.id}">${m.name}</option>`).join('')}
+          </select>
+        </div>
+        <div class="st-filter">
+          <label>Category</label>
+          <select id="qb-cat">
+            <option value="">All Categories</option>
+            ${[...new Set(db.movies.map(m=>m.category))].map(c=>`<option>${c}</option>`).join('')}
+          </select>
+        </div>
+        <div class="st-filter">
+          <label>Language</label>
+          <select id="qb-lang">
+            <option value="">All Languages</option>
+            ${[...new Set(db.movies.map(m=>m.lang))].map(l=>`<option>${l}</option>`).join('')}
+          </select>
+        </div>
+        <div style="display:flex;align-items:flex-end">
+          <button class="btn btn-gold" onclick="handleQuickBook()">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M21 21l-4.35-4.35M17 11A6 6 0 111 11a6 6 0 0116 0z" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>
+            Search
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- NOW SHOWING SECTION -->
+  <div class="section">
+    <div class="section-header" style="display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:16px">
+      <div>
+        <div class="section-eyebrow">On The Big Screen</div>
+        <div class="section-title">NOW SHOWING</div>
+      </div>
+      <button class="btn btn-ghost btn-sm" onclick="navigate('movies')">View All →</button>
+    </div>
+    ${nowShowing.length === 0
+      ? `<div class="empty-state"><div class="empty-emoji">🎬</div><div class="empty-title">No Movies Yet</div><div class="empty-sub">Admin hasn't added any movies yet.</div></div>`
+      : `<div class="movies-grid">${nowShowing.map((m,i) => buildMovieCard(m, i)).join('')}</div>`
+    }
+  </div>
+
+  <!-- COMING SOON -->
+  ${comingSoon.length > 0 ? `
+  <div style="background:var(--dark2);border-top:1px solid var(--border);border-bottom:1px solid var(--border);padding:60px 0">
+    <div class="section" style="padding-top:0;padding-bottom:0">
+      <div class="section-header">
+        <div class="section-eyebrow">On The Horizon</div>
+        <div class="section-title">COMING SOON</div>
+      </div>
+      <div class="coming-grid">
+        ${comingSoon.map(m => `
+          <div class="coming-card">
+            <img class="coming-poster" src="${m.img}" alt="${m.name}" onerror="this.style.display='none'"/>
+            <div class="coming-info">
+              <div class="coming-title">${m.name}</div>
+              <div class="coming-date">🎬 Coming Soon · ${m.category}</div>
+              <div class="coming-desc">${m.desc || ''}</div>
+            </div>
+          </div>
+        `).join('')}
+      </div>
+    </div>
+  </div>` : ''}
+
+  <!-- STATS STRIP -->
+  <div class="section" style="padding-top:70px;padding-bottom:70px">
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:0;background:var(--card);border:1px solid var(--border);border-radius:20px;overflow:hidden">
+      ${[
+        {num: db.movies.filter(m=>m.status==='now').length + '+', lbl:'Movies Showing'},
+        {num: db.movies.reduce((s,m)=>s+m.totalSeats,0)+'+', lbl:'Total Seats'},
+        {num: db.bookings.length+'+', lbl:'Happy Customers'},
+        {num: 'Rs '+Math.round(db.bookings.reduce((s,b)=>s+b.total,0)/1000)+'K', lbl:'Tickets Sold Worth'},
+      ].map((s,i) => `
+        <div style="padding:32px;text-align:center;border-right:${i<3?'1px solid var(--border)':'none'}">
+          <div style="font-family:var(--font-title);font-size:42px;color:var(--gold2);letter-spacing:1px">${s.num}</div>
+          <div style="font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-top:6px">${s.lbl}</div>
+        </div>
+      `).join('')}
+    </div>
+  </div>
+  `;
+}
+
+function handleQuickBook() {
+  const movieId = parseInt(gv('qb-movie'));
+  if (movieId) {
+    openBookingModal(movieId);
+  } else {
+    navigate('movies');
+  }
+}
+
+// ============================================================
+//  MOVIES PAGE
+// ============================================================
+function buildMoviesPage() {
+  let movies = db.movies;
+  const showComing = state.filter === 'coming';
+
+  if (showComing) {
+    movies = movies.filter(m => m.status === 'coming');
+  } else {
+    movies = movies.filter(m => m.status === 'now');
+    if (state.filter !== 'All') movies = movies.filter(m => m.category === state.filter);
+  }
+  if (state.searchQ) {
+    const q = state.searchQ.toLowerCase();
+    movies = movies.filter(m => m.name.toLowerCase().includes(q) || m.category.toLowerCase().includes(q) || (m.lang||'').toLowerCase().includes(q));
+  }
+
+  const cats = ['All', ...new Set(db.movies.filter(m=>m.status==='now').map(m=>m.category))];
+
+  return `
+  <div style="margin-top:68px;background:var(--dark2);border-bottom:1px solid var(--border);padding:40px 48px">
+    <div style="max-width:1300px;margin:0 auto">
+      <div style="font-family:var(--font-title);font-size:46px;letter-spacing:2px">${showComing?'COMING SOON':'NOW SHOWING'}</div>
+      <div style="font-size:14px;color:var(--muted);margin-top:6px">${movies.length} movie${movies.length!==1?'s':''} available</div>
+    </div>
+  </div>
+
+  <div class="section">
+    <!-- Search -->
+    <div class="search-wrap">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--muted)" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+      <input placeholder="Search by title, genre, language..." value="${state.searchQ}" id="movie-search" oninput="state.searchQ=this.value;renderMoviesPage()" />
+      ${state.searchQ ? `<button onclick="state.searchQ='';renderMoviesPage()" style="background:none;border:none;color:var(--muted);cursor:pointer;font-size:20px;line-height:1">&times;</button>` : ''}
+    </div>
+
+    <!-- Tab + Filter -->
+    <div class="filter-row">
+      <button class="fpill ${!showComing && state.filter==='All'?'on':''}" onclick="state.filter='All';renderMoviesPage()">All Genres</button>
+      ${cats.filter(c=>c!=='All').map(c => `<button class="fpill ${!showComing && state.filter===c?'on':''}" onclick="state.filter='${c}';renderMoviesPage()">${c}</button>`).join('')}
+      <button class="fpill ${showComing?'on':''}" onclick="state.filter='coming';renderMoviesPage()" style="margin-left:auto">🎬 Coming Soon</button>
+    </div>
+
+    <!-- Grid -->
+    ${movies.length === 0
+      ? `<div class="empty-state"><div class="empty-emoji">🎬</div><div class="empty-title">No Movies Found</div><div class="empty-sub">Try adjusting your search or filter above.</div></div>`
+      : `<div class="movies-grid">${movies.map((m,i) => buildMovieCard(m, i)).join('')}</div>`
+    }
+  </div>
+  `;
+}
+
+function renderMoviesPage() {
+  document.getElementById('app').innerHTML = buildApp();
+  afterRender();
+  const si = document.getElementById('movie-search');
+  if (si && state.searchQ) { si.focus(); si.setSelectionRange(999,999); }
+}
+
+// ============================================================
+//  MOVIE CARD
+// ============================================================
+function buildMovieCard(m, idx) {
+  const pct = m.totalSeats > 0 ? Math.round((m.seats / m.totalSeats) * 100) : 0;
+  const col = seatColor(m.seats, m.totalSeats);
+  const isComing = m.status === 'coming';
+  return `
+  <div class="movie-card" style="animation-delay:${idx*0.06}s" onclick="${isComing ? 'void(0)' : `openBookingModal(${m.id})`}">
+    <div class="poster-wrap">
+      <img src="${m.img}" alt="${m.name}" loading="lazy" onerror="this.src='https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?w=500&q=80'"/>
+      <div class="poster-grad"></div>
+      <div class="poster-top">
+        <div class="cat-badge ${badgeClass(m.category)}">${m.category}</div>
+        ${m.rating ? `<div class="rating-badge">⭐ ${m.rating}</div>` : ''}
+      </div>
+      <div class="poster-bottom">
+        <div class="card-title">${m.name}</div>
+        <div class="card-meta">${m.duration||''} ${m.lang ? '· '+m.lang : ''}</div>
+      </div>
+    </div>
+    <div class="card-body">
+      <div style="font-size:12px;color:var(--muted);margin-bottom:10px;line-height:1.5">${(m.desc||'').slice(0,70)}${(m.desc||'').length>70?'…':''}</div>
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
+        <div class="card-price">${isComing ? '<span style="color:var(--amber)">Coming Soon</span>' : Rs(m.price) + ' <span>/ ticket</span>'}</div>
+        ${!isComing ? `<div style="font-size:11px;color:var(--muted);display:flex;align-items:center;gap:4px">
+          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+          ${m.time}
+        </div>` : ''}
+      </div>
+      ${!isComing ? `
+        <div class="seat-bar-wrap">
+          <div class="seat-bar-row"><span style="color:${col};font-weight:600">${m.seats} seats left</span><span>${pct}% available</span></div>
+          <div class="seat-track"><div class="seat-fill" style="width:${pct}%;background:${col}"></div></div>
+        </div>
+        <button class="book-btn" ${m.seats===0?'disabled':''} onclick="event.stopPropagation();openBookingModal(${m.id})">
+          ${m.seats===0 ? '🚫 Sold Out' : '🎟 Book Tickets'}
+        </button>` : `<button class="btn btn-ghost btn-sm" style="width:100%;justify-content:center;cursor:default" disabled>Notify Me</button>`
+      }
+    </div>
+  </div>`;
+}
+
+// ============================================================
+//  BOOKING MODAL
+// ============================================================
+function openBookingModal(movieId) {
+  const m = db.movies.find(x => x.id === movieId);
+  if (!m || m.seats === 0 || m.status === 'coming') return;
+  state.currentMovieId = movieId;
+  state.bookQty = 1;
+  state.selectedSeats = [];
+
+  // Build booked seat map from existing bookings for this movie
+  const allBooked = db.bookings.filter(b => b.movieId === movieId).flatMap(b => b.seats || []);
+  const totalSeats = m.totalSeats;
+
+  const overlay = document.createElement('div');
+  overlay.className = 'overlay';
+  overlay.id = 'bookingOverlay';
+  overlay.innerHTML = `
+    <div class="modal" style="width:560px">
+      <div class="modal-head">
+        <div>
+          <div class="modal-title">BOOK TICKETS</div>
+          <div class="modal-sub">${m.name} · ${m.time}</div>
+        </div>
+        <button class="modal-close" onclick="closeModal()">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="movie-banner">
+          <img class="banner-poster" src="${m.img}" onerror="this.style.display='none'"/>
+          <div class="banner-info">
+            <div class="banner-title">${m.name}</div>
+            <div class="banner-meta">
+              <span class="cat-badge ${badgeClass(m.category)}" style="display:inline;padding:2px 8px;border-radius:12px;font-size:10px">${m.category}</span><br>
+              📅 ${m.time} &nbsp;|&nbsp; ${m.duration||'—'} &nbsp;|&nbsp; ${m.lang||'—'}<br>
+              🎫 ${m.seats} seats remaining &nbsp;|&nbsp; ${Rs(m.price)} / ticket
+            </div>
+          </div>
+        </div>
+
+        <!-- Customer Info -->
+        <div class="form-row2" style="margin-bottom:16px">
+          <div class="field">
+            <label>Full Name *</label>
+            <input id="bk-name" placeholder="Your full name" />
+          </div>
+          <div class="field">
+            <label>Phone Number</label>
+            <input id="bk-phone" placeholder="e.g. 0300-1234567" />
+          </div>
+        </div>
+
+        <!-- Seat Selection -->
+        <div class="seat-select-wrap">
+          <div style="font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:0.8px;margin-bottom:10px">Select Your Seats (max ${Math.min(m.seats,8)})</div>
+          
+          <!-- Screen indicator -->
+          <div style="background:linear-gradient(90deg,transparent,rgba(201,168,76,0.3),transparent);height:3px;border-radius:2px;margin-bottom:16px"></div>
+          <div style="text-align:center;font-size:10px;color:var(--muted);letter-spacing:3px;text-transform:uppercase;margin-bottom:14px">🎬 SCREEN</div>
+          
+          <div class="seats-grid" id="seatsGrid">
+            ${buildSeatsGrid(totalSeats, allBooked)}
+          </div>
+          <div class="seat-legend">
+            <div class="sl-item"><div class="sl-box" style="background:rgba(255,255,255,0.05);border:1px solid var(--border2)"></div> Available</div>
+            <div class="sl-item"><div class="sl-box" style="background:var(--gold)"></div> Selected</div>
+            <div class="sl-item"><div class="sl-box" style="background:rgba(100,100,120,0.15);border:1px solid rgba(100,100,120,0.2)"></div> Booked</div>
+          </div>
+        </div>
+
+        <!-- Total -->
+        <div class="price-box">
+          <div>
+            <div class="price-label">Total Amount</div>
+            <div style="font-size:12px;color:var(--muted);margin-top:2px">incl. all taxes</div>
+          </div>
+          <div>
+            <div style="font-size:12px;color:var(--muted);text-align:right;margin-bottom:2px" id="bk-seat-count">0 seats selected</div>
+            <div class="price-amount" id="bk-total">${Rs(0)}</div>
+          </div>
+        </div>
+
+        <button class="btn btn-gold" style="width:100%;padding:14px;font-size:15px;justify-content:center" onclick="confirmBooking(${m.id})">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>
+          Confirm Booking
+        </button>
+      </div>
+    </div>`;
+
+  document.body.appendChild(overlay);
+  overlay.addEventListener('click', e => { if (e.target === overlay) closeModal(); });
+}
+
+function buildSeatsGrid(total, booked) {
+  const rows = 'ABCDEFGHIJ';
+  let html = '';
+  const cols = 10;
+  const numRows = Math.ceil(total / cols);
+  for (let r = 0; r < numRows; r++) {
+    for (let c = 1; c <= cols; c++) {
+      const seatId = rows[r] + c;
+      const isBooked = booked.includes(seatId);
+      html += `<button class="seat-btn ${isBooked ? 'booked' : ''}" id="seat-${seatId}" data-seat="${seatId}" ${isBooked ? 'disabled' : ''} onclick="toggleSeat('${seatId}')">${seatId}</button>`;
+    }
+  }
+  return html;
+}
+
+function toggleSeat(seatId) {
+  const m = db.movies.find(x => x.id === state.currentMovieId);
+  if (!m) return;
+  const max = Math.min(m.seats, 8);
+  const btn = document.getElementById('seat-' + seatId);
+  if (!btn) return;
+  if (state.selectedSeats.includes(seatId)) {
+    state.selectedSeats = state.selectedSeats.filter(s => s !== seatId);
+    btn.classList.remove('selected');
+  } else {
+    if (state.selectedSeats.length >= max) { toast(`Max ${max} seats per booking`, 'error'); return; }
+    state.selectedSeats.push(seatId);
+    btn.classList.add('selected');
+  }
+  const cnt = state.selectedSeats.length;
+  const tot = cnt * m.price;
+  document.getElementById('bk-seat-count').textContent = cnt + ' seat' + (cnt !== 1 ? 's' : '') + ' selected';
+  document.getElementById('bk-total').textContent = Rs(tot);
+}
+
+function confirmBooking(movieId) {
+  const name = gv('bk-name');
+  const phone = gv('bk-phone');
+  if (!name) { toast('Please enter your name', 'error'); return; }
+  if (state.selectedSeats.length === 0) { toast('Please select at least one seat', 'error'); return; }
+  const m = db.movies.find(x => x.id === movieId);
+  if (!m) return;
+  const qty = state.selectedSeats.length;
+  if (qty > m.seats) { toast('Not enough seats available', 'error'); return; }
+  const total = qty * m.price;
+  m.seats -= qty;
+  db.bookings.push({
+    id: db.nextBookingId++,
+    customer: name,
+    phone: phone || '—',
+    movie: m.name,
+    movieId: m.id,
+    tickets: qty,
+    seats: [...state.selectedSeats],
+    total,
+    date: today(),
+    time: m.time,
+  });
+  saveDB(db);
+  closeModal();
+  toast(`🎬 Booking confirmed! Enjoy ${m.name}! Total: ${Rs(total)}`);
+  render();
+}
+
+function closeModal() {
+  document.getElementById('bookingOverlay')?.remove();
+  document.getElementById('adminModal')?.remove();
+}
+
+// ============================================================
+//  ADMIN LOGIN
+// ============================================================
+function buildAdminLogin() {
+  return `
+  <div class="login-page">
+    <div class="login-card">
+      <div class="login-icon">🎬</div>
+      <div class="login-title">ADMIN ACCESS</div>
+      <div class="login-sub">Sign in to manage CinePlex</div>
+      <div class="input-group">
+        <input type="text" id="al-user" placeholder="Username" onkeydown="if(event.key==='Enter')doAdminLogin()"
+          style="padding:13px 44px 13px 16px;background:#0D0D16;border:1px solid var(--border);border-radius:11px;color:var(--text);font-size:14px;outline:none;width:100%;transition:border .2s,box-shadow .2s"/>
+        <span class="input-icon">👤</span>
+      </div>
+      <div class="input-group">
+        <input type="password" id="al-pass" placeholder="Password" onkeydown="if(event.key==='Enter')doAdminLogin()"
+          style="padding:13px 44px 13px 16px;background:#0D0D16;border:1px solid var(--border);border-radius:11px;color:var(--text);font-size:14px;outline:none;width:100%;transition:border .2s,box-shadow .2s"/>
+        <span class="input-icon">🔒</span>
+      </div>
+      <button class="btn btn-gold" style="width:100%;padding:13px;font-size:15px;justify-content:center;margin-top:6px" onclick="doAdminLogin()">
+        Sign In to Admin Panel
+      </button>
+      <div class="hint-box">
+        Demo — Username: <strong>Admin</strong> &nbsp;|&nbsp; Password: <strong>admin123</strong>
+      </div>
+    </div>
+  </div>`;
+}
+
+function doAdminLogin() {
+  const u = gv('al-user'), p = gv('al-pass');
+  if (u === db.adminUser.username && p === db.adminUser.password) {
+    state.adminLoggedIn = true;
+    state.page = 'admin';
+    state.adminTab = 'dashboard';
+    toast('Welcome back, Admin! 👋', 'info');
+    render();
+  } else {
+    toast('Invalid username or password', 'error');
+    const pi = document.getElementById('al-pass');
+    if (pi) { pi.style.borderColor = 'var(--red)'; setTimeout(() => pi.style.borderColor = 'var(--border)', 1500); }
+  }
+}
+
+function adminLogout() {
+  state.adminLoggedIn = false;
+  state.page = 'home';
+  toast('Logged out successfully', 'info');
+  render();
+}
+
+// ============================================================
+//  ADMIN PAGE
+// ============================================================
+function buildAdminPage() {
+  if (!state.adminLoggedIn) { state.page = 'adminLogin'; return buildAdminLogin(); }
+  const revenue = db.bookings.reduce((s, b) => s + b.total, 0);
+  const soldSeats = db.movies.reduce((s, m) => s + (m.totalSeats - m.seats), 0);
+
+  return `
+  <div class="admin-layout">
+    <!-- SIDEBAR -->
+    <aside class="admin-sidebar">
+      <div class="sidebar-logo">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="var(--gold)"><path d="M18 4l2 4h-3l-2-4h-2l2 4h-3l-2-4H8l2 4H7L5 4H4a2 2 0 00-2 2v12a2 2 0 002 2h16a2 2 0 002-2V4h-4z"/></svg>
+        ADMIN
+      </div>
+
+      <div class="sidebar-section">Overview</div>
+      <button class="sidebar-link ${state.adminTab==='dashboard'?'active':''}" onclick="setAdminTab('dashboard')">
+        <span>📊</span> Dashboard
+      </button>
+
+      <div class="sidebar-section">Management</div>
+      <button class="sidebar-link ${state.adminTab==='movies'?'active':''}" onclick="setAdminTab('movies')">
+        <span>🎬</span> Manage Movies
+      </button>
+      <button class="sidebar-link ${state.adminTab==='addmovie'?'active':''}" onclick="setAdminTab('addmovie')">
+        <span>➕</span> Add Movie
+      </button>
+      <button class="sidebar-link ${state.adminTab==='bookings'?'active':''}" onclick="setAdminTab('bookings')">
+        <span>🎟</span> Bookings
+      </button>
+      <button class="sidebar-link ${state.adminTab==='revenue'?'active':''}" onclick="setAdminTab('revenue')">
+        <span>💰</span> Revenue
+      </button>
+
+      <div class="sidebar-section">Account</div>
+      <button class="sidebar-link" onclick="navigate('home')"><span>🏠</span> Back to Site</button>
+      <button class="sidebar-link" onclick="adminLogout()"><span>🚪</span> Logout</button>
+    </aside>
+
+    <!-- MAIN -->
+    <div class="admin-main">
+      ${state.adminTab === 'dashboard' ? buildDashboard(revenue, soldSeats) : ''}
+      ${state.adminTab === 'movies' ? buildAdminMovies() : ''}
+      ${state.adminTab === 'addmovie' ? buildAddMovieForm() : ''}
+      ${state.adminTab === 'bookings' ? buildAdminBookings() : ''}
+      ${state.adminTab === 'revenue' ? buildRevenue(revenue) : ''}
+    </div>
+  </div>`;
+}
+
+function setAdminTab(tab) { state.adminTab = tab; render(); }
+
+// ============================================================
+//  DASHBOARD
+// ============================================================
+function buildDashboard(revenue, soldSeats) {
+  const totalSeats = db.movies.reduce((s, m) => s + m.totalSeats, 0);
+  const nowShowing = db.movies.filter(m => m.status === 'now');
+  const comingSoon = db.movies.filter(m => m.status === 'coming');
+  const recentBookings = [...db.bookings].reverse().slice(0, 5);
+
+  return `
+  <div class="admin-header">
+    <div>
+      <div class="admin-title">DASHBOARD</div>
+      <div class="admin-sub">Welcome back, Admin! Here's your cinema at a glance.</div>
+    </div>
+    <div style="font-size:13px;color:var(--muted)">${new Date().toLocaleDateString('en-PK',{weekday:'long',year:'numeric',month:'long',day:'numeric'})}</div>
+  </div>
+
+  <div class="stats-row">
+    <div class="stat-card"><div class="stat-icon">🎬</div><div class="stat-num">${nowShowing.length}</div><div class="stat-lbl">Now Showing</div></div>
+    <div class="stat-card"><div class="stat-icon">🎟</div><div class="stat-num">${db.bookings.length}</div><div class="stat-lbl">Total Bookings</div></div>
+    <div class="stat-card"><div class="stat-icon">💺</div><div class="stat-num">${soldSeats}</div><div class="stat-lbl">Seats Sold</div></div>
+    <div class="stat-card" style="border-color:rgba(201,168,76,0.25)">
+      <div class="stat-icon">💰</div>
+      <div class="stat-num" style="font-size:26px">${Rs(revenue)}</div>
+      <div class="stat-lbl">Total Revenue</div>
+    </div>
+  </div>
+
+  <!-- Seat availability chart -->
+  <div style="background:var(--card);border:1px solid var(--border);border-radius:16px;padding:24px;margin-bottom:28px">
+    <div style="font-size:13px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:18px">Seat Availability by Movie</div>
+    ${nowShowing.map(m => {
+      const pct = m.totalSeats > 0 ? Math.round((m.seats/m.totalSeats)*100) : 0;
+      const col = seatColor(m.seats, m.totalSeats);
+      return `<div style="margin-bottom:14px">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px">
+          <span style="font-size:13px;font-weight:500">${m.name}</span>
+          <span style="font-size:12px;color:${col};font-weight:600">${m.seats}/${m.totalSeats} available (${pct}%)</span>
+        </div>
+        <div class="seat-track" style="height:8px"><div class="seat-fill" style="width:${pct}%;background:${col}"></div></div>
+      </div>`;
+    }).join('')}
+  </div>
+
+  <!-- Recent Bookings -->
+  <div style="background:var(--card);border:1px solid var(--border);border-radius:16px;overflow:hidden">
+    <div style="padding:18px 20px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center">
+      <div style="font-size:13px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:1px">Recent Bookings</div>
+      <button class="btn btn-ghost btn-xs" onclick="setAdminTab('bookings')">View All</button>
+    </div>
+    ${recentBookings.length === 0
+      ? `<div class="empty-state" style="padding:40px"><div class="empty-title">No Bookings Yet</div></div>`
+      : recentBookings.map(b => `
+        <div style="padding:13px 20px;border-bottom:1px solid rgba(44,44,62,0.4);display:flex;align-items:center;gap:12px;font-size:13px">
+          <div style="width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,var(--gold3),#1a1a30);display:flex;align-items:center;justify-content:center;font-weight:700;color:var(--gold2);font-size:12px;flex-shrink:0">${b.customer.charAt(0).toUpperCase()}</div>
+          <div style="flex:1"><div style="font-weight:500">${b.customer}</div><div style="color:var(--muted);font-size:12px">${b.movie} · ${b.tickets} ticket${b.tickets!==1?'s':''}</div></div>
+          <div style="color:var(--gold);font-weight:600">${Rs(b.total)}</div>
+          <div style="color:var(--muted);font-size:12px">${b.date}</div>
+        </div>`).join('')
+    }
+  </div>`;
+}
+
+// ============================================================
+//  ADMIN MOVIES TABLE
+// ============================================================
+function buildAdminMovies() {
+  return `
+  <div class="admin-header">
+    <div><div class="admin-title">MANAGE MOVIES</div><div class="admin-sub">${db.movies.length} movies in database</div></div>
+    <button class="btn btn-gold btn-sm" onclick="setAdminTab('addmovie')">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg>
+      Add Movie
+    </button>
+  </div>
+  <div class="data-table">
+    <div class="tbl-head t-movies"><span>Movie</span><span>Category</span><span>Showtime</span><span>Price</span><span>Seats</span><span>Actions</span></div>
+    ${db.movies.length === 0
+      ? `<div class="empty-state"><div class="empty-emoji">🎬</div><div class="empty-title">No Movies</div></div>`
+      : db.movies.map(m => {
+          const pct = m.totalSeats > 0 ? Math.round((m.seats/m.totalSeats)*100) : 0;
+          const col = seatColor(m.seats, m.totalSeats);
+          return `<div class="tbl-row t-movies">
+            <div style="display:flex;align-items:center;gap:10px">
+              <img src="${m.img}" style="width:32px;height:44px;border-radius:6px;object-fit:cover;flex-shrink:0" onerror="this.style.display='none'"/>
+              <div>
+                <div style="font-weight:500;font-size:13px">${m.name}</div>
+                <div style="font-size:11px;color:${m.status==='coming'?'var(--amber)':'var(--green)'}">${m.status==='coming'?'Coming Soon':'Now Showing'}</div>
+              </div>
+            </div>
+            <div><span class="cat-badge ${badgeClass(m.category)}" style="font-size:10px">${m.category}</span></div>
+            <div style="font-size:13px;color:var(--muted2)">${m.time}</div>
+            <div style="color:var(--gold);font-weight:600;font-size:13px">${Rs(m.price)}</div>
+            <div>
+              <div style="font-size:12px;color:${col};font-weight:600">${m.seats}/${m.totalSeats}</div>
+              <div class="seat-track" style="width:70px;margin-top:4px"><div class="seat-fill" style="width:${pct}%;background:${col}"></div></div>
+            </div>
+            <div style="display:flex;gap:6px">
+              <button class="btn btn-ghost btn-xs" onclick="openEditModal(${m.id})">Edit</button>
+              <button class="btn btn-danger btn-xs" onclick="deleteMovie(${m.id})">Del</button>
+            </div>
+          </div>`;
+        }).join('')
+    }
+  </div>`;
+}
+
+// ============================================================
+//  ADD MOVIE FORM
+// ============================================================
+function buildAddMovieForm(prefill={}) {
+  const defaultImgs = {
+    Action:'https://images.unsplash.com/photo-1536440136628-849c177e76a1?w=500&q=80&auto=format',
+    Comedy:'https://images.unsplash.com/photo-1485846234645-a62644f84728?w=500&q=80&auto=format',
+    Drama:'https://images.unsplash.com/photo-1518676590629-3dcbd9c5a5c9?w=500&q=80&auto=format',
+    Thriller:'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=500&q=80&auto=format',
+    Romance:'https://images.unsplash.com/photo-1519882189396-71f6b00e5b10?w=500&q=80&auto=format',
+    Animation:'https://images.unsplash.com/photo-1578632767115-351597cf2477?w=500&q=80&auto=format',
+  };
+  return `
+  <div class="admin-header">
+    <div><div class="admin-title">ADD MOVIE</div><div class="admin-sub">Add a new movie to the lineup</div></div>
+  </div>
+  <div style="background:var(--card);border:1px solid var(--border);border-radius:18px;padding:32px;max-width:600px">
+    <div class="form-grid">
+      <div class="field"><label>Movie Title *</label><input id="f-name" placeholder="e.g. Interstellar" value="${prefill.name||''}"/></div>
+      <div class="field"><label>Description</label><input id="f-desc" placeholder="Short synopsis..." value="${prefill.desc||''}"/></div>
+      <div class="form-row2">
+        <div class="field"><label>Category *</label>
+          <select id="f-cat">
+            ${['Action','Comedy','Drama','Thriller','Romance','Animation'].map(c=>`<option ${(prefill.category||'Action')===c?'selected':''}>${c}</option>`).join('')}
+          </select>
+        </div>
+        <div class="field"><label>Status *</label>
+          <select id="f-status">
+            <option value="now" ${(prefill.status||'now')==='now'?'selected':''}>Now Showing</option>
+            <option value="coming" ${prefill.status==='coming'?'selected':''}>Coming Soon</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-row2">
+        <div class="field"><label>Show Time *</label><input id="f-time" placeholder="e.g. 8:00 PM" value="${prefill.time||''}"/></div>
+        <div class="field"><label>Duration</label><input id="f-dur" placeholder="e.g. 120 min" value="${prefill.duration||''}"/></div>
+      </div>
+      <div class="form-row2">
+        <div class="field"><label>Ticket Price (Rs) *</label><input id="f-price" type="number" placeholder="350" min="1" value="${prefill.price||''}"/></div>
+        <div class="field"><label>Total Seats *</label><input id="f-seats" type="number" placeholder="60" min="1" value="${prefill.totalSeats||''}"/></div>
+      </div>
+      <div class="form-row2">
+        <div class="field"><label>Language</label><input id="f-lang" placeholder="e.g. Urdu / Hindi / English" value="${prefill.lang||''}"/></div>
+        <div class="field"><label>Rating</label>
+          <select id="f-rating">
+            ${['G','PG','PG-13','R','NC-17'].map(r=>`<option ${(prefill.rating||'PG-13')===r?'selected':''}>${r}</option>`).join('')}
+          </select>
+        </div>
+      </div>
+      <div class="field"><label>Poster Image URL (optional)</label><input id="f-img" placeholder="https://images.unsplash.com/..." value="${prefill.img||''}"/></div>
+      <div style="display:flex;gap:12px;margin-top:4px">
+        <button class="btn btn-gold" style="flex:1;padding:13px;justify-content:center" onclick="addMovie()">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg>
+          Add Movie
+        </button>
+        <button class="btn btn-ghost" onclick="setAdminTab('movies')">Cancel</button>
+      </div>
+    </div>
+  </div>`;
+}
+
+function addMovie() {
+  const name = gv('f-name'), desc = gv('f-desc'), cat = gv('f-cat') || 'Action';
+  const status = gv('f-status') || 'now';
+  const time = gv('f-time'), dur = gv('f-dur'), lang = gv('f-lang');
+  const price = parseInt(gv('f-price')), seats = parseInt(gv('f-seats'));
+  const img = gv('f-img'), rating = gv('f-rating') || 'PG-13';
+  const defImgs = {Action:'https://images.unsplash.com/photo-1536440136628-849c177e76a1?w=500&q=80&auto=format',Comedy:'https://images.unsplash.com/photo-1485846234645-a62644f84728?w=500&q=80&auto=format',Drama:'https://images.unsplash.com/photo-1518676590629-3dcbd9c5a5c9?w=500&q=80&auto=format',Thriller:'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=500&q=80&auto=format',Romance:'https://images.unsplash.com/photo-1519882189396-71f6b00e5b10?w=500&q=80&auto=format',Animation:'https://images.unsplash.com/photo-1578632767115-351597cf2477?w=500&q=80&auto=format'};
+  if (!name || !time || !price || !seats) { toast('Please fill all required fields (*)', 'error'); return; }
+  db.movies.push({id:db.nextMovieId++,name,desc,category:cat,status,time,duration:dur,lang,price,seats,totalSeats:seats,rating,img:img||defImgs[cat]||defImgs.Action});
+  saveDB(db);
+  toast(`"${name}" added successfully! 🎬`);
+  setAdminTab('movies');
+}
+
+// ============================================================
+//  EDIT MOVIE MODAL
+// ============================================================
+function openEditModal(id) {
+  const m = db.movies.find(x => x.id === id);
+  if (!m) return;
+  const overlay = document.createElement('div');
+  overlay.className = 'overlay';
+  overlay.id = 'adminModal';
+  overlay.innerHTML = `
+    <div class="modal" style="width:580px">
+      <div class="modal-head">
+        <div><div class="modal-title">EDIT MOVIE</div><div class="modal-sub">${m.name}</div></div>
+        <button class="modal-close" onclick="closeModal()">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-grid">
+          <div class="field"><label>Movie Title</label><input id="e-name" value="${m.name}"/></div>
+          <div class="field"><label>Description</label><input id="e-desc" value="${m.desc||''}"/></div>
+          <div class="form-row2">
+            <div class="field"><label>Category</label>
+              <select id="e-cat">${['Action','Comedy','Drama','Thriller','Romance','Animation'].map(c=>`<option ${m.category===c?'selected':''}>${c}</option>`).join('')}</select>
+            </div>
+            <div class="field"><label>Status</label>
+              <select id="e-status">
+                <option value="now" ${m.status==='now'?'selected':''}>Now Showing</option>
+                <option value="coming" ${m.status==='coming'?'selected':''}>Coming Soon</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-row2">
+            <div class="field"><label>Show Time</label><input id="e-time" value="${m.time}"/></div>
+            <div class="field"><label>Duration</label><input id="e-dur" value="${m.duration||''}"/></div>
+          </div>
+          <div class="form-row2">
+            <div class="field"><label>Ticket Price (Rs)</label><input id="e-price" type="number" value="${m.price}"/></div>
+            <div class="field"><label>Available Seats</label><input id="e-seats" type="number" value="${m.seats}"/></div>
+          </div>
+          <div class="form-row2">
+            <div class="field"><label>Language</label><input id="e-lang" value="${m.lang||''}"/></div>
+            <div class="field"><label>Rating</label>
+              <select id="e-rating">${['G','PG','PG-13','R','NC-17'].map(r=>`<option ${m.rating===r?'selected':''}>${r}</option>`).join('')}</select>
+            </div>
+          </div>
+          <div class="field"><label>Poster Image URL</label><input id="e-img" value="${m.img||''}"/></div>
+          <button class="btn btn-gold" style="padding:13px;justify-content:center" onclick="saveEdit(${m.id})">Save Changes</button>
+        </div>
+      </div>
+    </div>`;
+  document.body.appendChild(overlay);
+  overlay.addEventListener('click', e => { if (e.target === overlay) closeModal(); });
+}
+
+function saveEdit(id) {
+  const m = db.movies.find(x => x.id === id);
+  if (!m) return;
+  m.name = gv('e-name') || m.name;
+  m.desc = gv('e-desc');
+  m.category = gv('e-cat') || m.category;
+  m.status = gv('e-status') || m.status;
+  m.time = gv('e-time') || m.time;
+  m.duration = gv('e-dur');
+  m.price = parseInt(gv('e-price')) || m.price;
+  m.seats = parseInt(gv('e-seats'));
+  m.lang = gv('e-lang');
+  m.rating = gv('e-rating') || m.rating;
+  m.img = gv('e-img') || m.img;
+  saveDB(db);
+  closeModal();
+  toast('Movie updated successfully!');
+  render();
+}
+
+function deleteMovie(id) {
+  const m = db.movies.find(x => x.id === id);
+  if (!m) return;
+  if (!confirm(`Remove "${m.name}" permanently?`)) return;
+  db.movies = db.movies.filter(x => x.id !== id);
+  saveDB(db);
+  toast(`"${m.name}" removed`, 'info');
+  render();
+}
+
+// ============================================================
+//  ADMIN BOOKINGS
+// ============================================================
+function buildAdminBookings() {
+  const sorted = [...db.bookings].reverse();
+  return `
+  <div class="admin-header">
+    <div><div class="admin-title">ALL BOOKINGS</div><div class="admin-sub">${db.bookings.length} bookings · ${db.bookings.reduce((s,b)=>s+b.tickets,0)} tickets sold</div></div>
+  </div>
+  ${sorted.length === 0
+    ? `<div class="empty-state"><div class="empty-emoji">🎟</div><div class="empty-title">No Bookings Yet</div><div class="empty-sub">Bookings will appear here once customers book tickets.</div></div>`
+    : `<div class="data-table">
+        <div class="tbl-head t-bookings"><span>Customer</span><span>Movie</span><span>Tickets</span><span>Seats</span><span>Amount</span><span>Date</span></div>
+        ${sorted.map(b => `
+          <div class="tbl-row t-bookings">
+            <div>
+              <div style="font-weight:500">${b.customer}</div>
+              <div style="font-size:12px;color:var(--muted)">${b.phone||'—'}</div>
+            </div>
+            <div>
+              <div style="font-size:13px">${b.movie}</div>
+              <div style="font-size:11px;color:var(--muted)">${b.time||'—'}</div>
+            </div>
+            <div style="color:var(--muted2)">${b.tickets} ticket${b.tickets!==1?'s':''}</div>
+            <div style="font-size:12px;color:var(--muted)">${(b.seats||[]).join(', ') || '—'}</div>
+            <div style="color:var(--gold);font-weight:600">${Rs(b.total)}</div>
+            <div style="font-size:12px;color:var(--muted)">${b.date}</div>
+          </div>`).join('')}
+        <div class="tbl-foot">
+          <span style="color:var(--muted)">Total: ${db.bookings.length} bookings · ${db.bookings.reduce((s,b)=>s+b.tickets,0)} tickets</span>
+          <span style="font-family:var(--font-title);font-size:22px;color:var(--gold2)">${Rs(db.bookings.reduce((s,b)=>s+b.total,0))}</span>
+        </div>
+      </div>`}`;
+}
+
+// ============================================================
+//  REVENUE PAGE
+// ============================================================
+function buildRevenue(revenue) {
+  const byMovie = {};
+  db.bookings.forEach(b => {
+    if (!byMovie[b.movie]) byMovie[b.movie] = {tickets:0,revenue:0};
+    byMovie[b.movie].tickets += b.tickets;
+    byMovie[b.movie].revenue += b.total;
+  });
+  const sorted = Object.entries(byMovie).sort((a,b) => b[1].revenue - a[1].revenue);
+  const maxRev = sorted.length > 0 ? sorted[0][1].revenue : 1;
+
+  return `
+  <div class="admin-header">
+    <div><div class="admin-title">REVENUE</div><div class="admin-sub">Financial overview of all ticket sales</div></div>
+  </div>
+
+  <div class="stats-row" style="margin-bottom:28px">
+    <div class="stat-card" style="border-color:rgba(201,168,76,0.25)"><div class="stat-icon">💰</div><div class="stat-num" style="font-size:24px">${Rs(revenue)}</div><div class="stat-lbl">Total Revenue</div></div>
+    <div class="stat-card"><div class="stat-icon">🎟</div><div class="stat-num">${db.bookings.reduce((s,b)=>s+b.tickets,0)}</div><div class="stat-lbl">Tickets Sold</div></div>
+    <div class="stat-card"><div class="stat-icon">🎬</div><div class="stat-num">${db.bookings.length}</div><div class="stat-lbl">Total Bookings</div></div>
+    <div class="stat-card"><div class="stat-icon">📊</div><div class="stat-num" style="font-size:24px">${db.bookings.length > 0 ? Rs(Math.round(revenue/db.bookings.length)) : Rs(0)}</div><div class="stat-lbl">Avg per Booking</div></div>
+  </div>
+
+  <!-- Revenue by Movie -->
+  <div style="background:var(--card);border:1px solid var(--border);border-radius:16px;padding:24px;margin-bottom:24px">
+    <div style="font-size:13px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:20px">Revenue by Movie</div>
+    ${sorted.length === 0
+      ? `<div class="empty-state" style="padding:30px"><div class="empty-title">No Data Yet</div></div>`
+      : sorted.map(([movie, data]) => `
+        <div style="margin-bottom:16px">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+            <span style="font-size:14px;font-weight:500">${movie}</span>
+            <div style="text-align:right">
+              <div style="font-size:14px;font-weight:600;color:var(--gold)">${Rs(data.revenue)}</div>
+              <div style="font-size:11px;color:var(--muted)">${data.tickets} tickets</div>
+            </div>
+          </div>
+          <div class="seat-track" style="height:8px"><div class="seat-fill" style="width:${Math.round((data.revenue/maxRev)*100)}%;background:var(--gold)"></div></div>
+        </div>`).join('')}
+  </div>
+
+  <!-- Daily breakdown -->
+  <div style="background:var(--card);border:1px solid var(--border);border-radius:16px;overflow:hidden">
+    <div style="padding:18px 20px;border-bottom:1px solid var(--border);font-size:13px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:1px">Booking History</div>
+    ${db.bookings.length === 0
+      ? `<div class="empty-state" style="padding:40px"><div class="empty-title">No Data</div></div>`
+      : [...db.bookings].reverse().map(b => `
+        <div style="padding:12px 20px;border-bottom:1px solid rgba(44,44,62,0.4);display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:13px">
+          <div><div style="font-weight:500">${b.customer}</div><div style="color:var(--muted);font-size:12px">${b.movie} · ${b.tickets} tickets</div></div>
+          <div style="text-align:right"><div style="color:var(--gold);font-weight:600">${Rs(b.total)}</div><div style="color:var(--muted);font-size:12px">${b.date}</div></div>
+        </div>`).join('')}
+  </div>`;
+}
+
+// ============================================================
+//  FOOTER
+// ============================================================
+function buildFooter() {
+  return `
+  <footer>
+    <div class="footer-inner">
+      <div>
+        <div class="footer-brand">CINEPLEX</div>
+        <div class="footer-desc">Pakistan's premier cinema experience. Book tickets, enjoy the show — that's the CinePlex promise.</div>
+      </div>
+      <div>
+        <div class="footer-heading">Movies</div>
+        <div class="footer-link" onclick="navigate('movies')">Now Showing</div>
+        <div class="footer-link" onclick="navigate('movies');state.filter='coming';renderMoviesPage()">Coming Soon</div>
+        <div class="footer-link">Special Screenings</div>
+      </div>
+      <div>
+        <div class="footer-heading">Info</div>
+        <div class="footer-link">About Us</div>
+        <div class="footer-link">Contact</div>
+        <div class="footer-link">Careers</div>
+      </div>
+      <div>
+        <div class="footer-heading">Policies</div>
+        <div class="footer-link">Terms & Conditions</div>
+        <div class="footer-link">Privacy Policy</div>
+        <div class="footer-link">Refund Policy</div>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>&copy; 2025 CinePlex — All rights reserved</span>
+      <span>Made for Pakistan 🇵🇰</span>
+    </div>
+  </footer>`;
+}
+
+// ============================================================
+//  NAVIGATION
+// ============================================================
+function navigate(page) {
+  state.page = page;
+  state.filter = 'All';
+  state.searchQ = '';
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  render();
+}
+
+// ============================================================
+//  AFTER RENDER HOOKS
+// ============================================================
+function afterRender() {
+  if (state.page === 'home') {
+    startHero();
+  } else {
+    clearInterval(heroTimer);
+  }
+  // Style all field inputs inside admin
+  document.querySelectorAll('.field input,.field select,.field textarea').forEach(el => {
+    el.addEventListener('focus', () => { el.style.borderColor='var(--gold)'; el.style.boxShadow='0 0 0 3px rgba(201,168,76,0.1)'; });
+    el.addEventListener('blur', () => { el.style.borderColor='var(--border)'; el.style.boxShadow='none'; });
+  });
+}
+
+// ============================================================
+//  BOOT
+// ============================================================
+render();
+</script>
+</body>
+</html>
